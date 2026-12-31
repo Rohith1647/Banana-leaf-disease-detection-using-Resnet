@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriVision AI — Open-Set Banana Leaf Disease Recognition</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-alt: #263348;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --blue: #38bdf8;
+      --accent: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #064e3b 0%, #0f172a 70%);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand h1 { font-size: 1.35rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .brand p { font-size: 0.85rem; color: #cbd5e1; margin-top: 2px; }
+    .status-pill {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    nav.tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px 28px 0;
+      border-bottom: 1px solid var(--border);
+      background: #131c31;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    main { max-width: 1320px; margin: 0 auto; padding: 22px 24px 48px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card h2 { font-size: 1rem; margin-bottom: 12px; color: #e2e8f0; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    select, input[type="file"] {
+      width: 100%;
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.88rem;
+    }
+    .btn {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: auto;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+    }
+
+    .alert-banner {
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .alert-known { background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.45); }
+    .alert-unknown { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.55); }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-known { background: #065f46; color: #6ee7b7; }
+    .badge-unknown { background: #7f1d1d; color: #fca5a5; }
+    .badge-med { background: #78350f; color: #fcd34d; }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 780px) { .metrics-row { grid-template-columns: repeat(2, 1fr); } }
+    .stat-box {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .stat-box .k { font-size: 0.75rem; color: var(--muted); }
+    .stat-box .v { font-size: 1.2rem; font-weight: 700; margin-top: 2px; }
+
+    .img-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .img-box {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .img-box img {
+      width: 100%;
+      max-height: 290px;
+      object-fit: contain;
+      border-radius: 6px;
+      background: #0b1120;
+    }
+    .img-box .cap { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+
+    .prob-bar-wrap { margin-bottom: 9px; }
+    .prob-bar-head { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 3px; }
+    .prob-track { height: 9px; background: #0f172a; border-radius: 999px; overflow: hidden; }
+    .prob-fill { height: 100%; background: var(--blue); border-radius: 999px; }
+    .prob-fill.unk { background: var(--red); }
+
+    .rec-box {
+      background: #172554;
+      border: 1px solid #1e40af;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+    .rec-box.warn {
+      background: rgba(127, 29, 29, 0.25);
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 8px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; background: var(--panel-alt); }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>AgriVision AI — Banana Leaf Disease & Open-Set Recognition</h1>
+      <p>ResNet50 + Contrastive Prototype Learning + OpenMax + Farm-to-Farm Domain Adaptation + Grad-CAM</p>
+    </div>
+    <div id="healthPill" class="status-pill">Loading model...</div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('predictTab', this)">Diagnosis & Grad-CAM</button>
+    <button class="tab-btn" onclick="switchTab('historyTab', this)">Prediction History</button>
+    <button class="tab-btn" onclick="switchTab('benchTab', this)">Research Benchmarks</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: DIAGNOSIS -->
+    <section id="predictTab" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Input Leaf & Detector</h2>
+          <div class="form-group">
+            <label for="osrMethod">Open-Set Recognition Method</label>
+            <select id="osrMethod">
+              <option value="OpenMax" selected>OpenMax (Weibull EVT + MAV)</option>
+              <option value="Prototype">Contrastive Prototype (Cosine)</option>
+              <option value="Mahalanobis">Mahalanobis Distance</option>
+              <option value="Energy">Energy-Based OOD</option>
+              <option value="MSP">Maximum Softmax Probability (MSP)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="fileInput">Upload Banana Leaf Image (PNG/JPG)</label>
+            <input type="file" id="fileInput" accept="image/*" />
+          </div>
+          <div class="form-group">
+            <label for="sampleSelect">Or Select Held-Out BLADE Test Image (Farm A / Farm B)</label>
+            <select id="sampleSelect">
+              <option value="">-- Loading test samples --</option>
+            </select>
+          </div>
+          <button id="predictBtn" class="btn" onclick="runPrediction()">Analyze Banana Leaf</button>
+          <p class="muted" style="margin-top:12px;">
+            Known classes: <strong>Healthy</strong>, <strong>Pestalotiopsis</strong>, <strong>Sigatoka</strong>.<br/>
+            Held-out unseen disease: <strong>Cordana</strong> (used to verify Unknown Rejection).
+          </p>
+        </div>
+
+        <div id="resultContainer" class="card">
+          <h2>Diagnostic Output</h2>
+          <p class="muted">Upload a leaf image or choose a held-out Farm A / Farm B test sample and click <strong>Analyze Banana Leaf</strong>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HISTORY -->
+    <section id="historyTab" class="tab-panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h2>Prediction History</h2>
+          <button class="btn btn-secondary" onclick="clearHistory()">Clear History</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Image</th>
+                <th>Detector</th>
+                <th>Disease Name</th>
+                <th>Status</th>
+                <th>Confidence</th>
+                <th>Entropy</th>
+                <th>Location</th>
+                <th>Latency</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BENCHMARKS -->
+    <section id="benchTab" class="tab-panel">
+      <div class="card">
+        <h2>Experimental Benchmarks (Farm B Cross-Domain Evaluation)</h2>
+        <p class="muted" id="benchSubtitle">Loading saved experimental metrics...</p>
+        <div style="overflow-x:auto; margin-top:12px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Model Architecture</th>
+                <th>OSR Method</th>
+                <th>Closed Acc</th>
+                <th>AUROC (Unknown)</th>
+                <th>Unknown Reject Rate</th>
+                <th>Open-Set Acc</th>
+                <th>Open-Set Macro F1</th>
+              </tr>
+            </thead>
+            <tbody id="benchBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+      if (id === 'historyTab') loadHistory();
+      if (id === 'benchTab') loadBenchmarks();
+    }
+
+    async function init() {
+      try {
+        const h = await (await fetch('/api/health')).json();
+        const pill = document.getElementById('healthPill');
+        if (h.status === 'ready') {
+          pill.textContent = `ResNet50 (${h.model_mode}) | ${h.device.toUpperCase()}`;
+        } else {
+          pill.textContent = 'Model Not Loaded';
+        }
+      } catch (e) {
+        document.getElementById('healthPill').textContent = 'API Offline';
+      }
+
+      try {
+        const s = await (await fetch('/api/samples')).json();
+        const sel = document.getElementById('sampleSelect');
+        sel.innerHTML = '<option value="">-- Choose a Farm A / Farm B sample --</option>';
+        (s.samples || []).forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = item.path;
+          opt.textContent = item.label;
+          sel.appendChild(opt);
+        });
+      } catch (e) {}
+
+      loadHistory();
+    }
+
+    async function runPrediction() {
+      const btn = document.getElementById('predictBtn');
+      const fileInput = document.getElementById('fileInput');
+      const samplePath = document.getElementById('sampleSelect').value;
+      const osrMethod = document.getElementById('osrMethod').value;
+
+      const fd = new FormData();
+      fd.append('osr_method', osrMethod);
+      if (fileInput.files && fileInput.files.length > 0) {
+        fd.append('file', fileInput.files[0]);
+      } else if (samplePath) {
+        fd.append('sample_path', samplePath);
+      } else {
+        alert('Please upload an image or select a BLADE test sample.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Running ResNet50 + Grad-CAM...';
+      try {
+        const resp = await fetch('/api/predict', { method: 'POST', body: fd });
+        if (!resp.ok) throw new Error(await resp.text());
+        const d = await resp.json();
+        renderPrediction(d);
+        loadHistory();
+      } catch (err) {
+        alert('Prediction failed: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Analyze Banana Leaf';
+      }
+    }
+
+    function renderPrediction(d) {
+      const isUnk = d.is_unknown;
+      const probSource = d.osr_method === 'OpenMax' ? d.openmax_probabilities : d.calibrated_class_probabilities;
+      const barsHtml = Object.entries(probSource).map(([cls, val]) => {
+        const pct = (val * 100).toFixed(1);
+        const clsType = cls === 'Unknown' ? 'unk' : '';
+        return `
+          <div class="prob-bar-wrap">
+            <div class="prob-bar-head"><span>${cls}</span><span>${pct}%</span></div>
+            <div class="prob-track"><div class="prob-fill ${clsType}" style="width:${pct}%"></div></div>
+          </div>`;
+      }).join('');
+
+      const compRows = Object.entries(d.osr_method_comparison).map(([m, info]) => `
+        <tr>
+          <td><strong>${m}</strong></td>
+          <td>${info.status}</td>
+          <td>${info.unknown_score}</td>
+          <td>${info.threshold}</td>
+        </tr>`).join('');
+
+      const rec = d.recommendation;
+      document.getElementById('resultContainer').innerHTML = `
+        <div class="alert-banner ${isUnk ? 'alert-unknown' : 'alert-known'}">
+          <div>
+            <div style="font-size:0.78rem; color:#cbd5e1;">Final Prediction (${d.osr_method}) — ${d.source_label}</div>
+            <div style="font-size:1.35rem; font-weight:800;">${d.disease_name}</div>
+          </div>
+          <span class="badge ${isUnk ? 'badge-unknown' : 'badge-known'}">${d.known_or_unknown} Category</span>
+        </div>
+
+        <div class="metrics-row">
+          <div class="stat-box"><div class="k">Confidence Score</div><div class="v">${(d.confidence_score * 100).toFixed(1)}%</div></div>
+          <div class="stat-box"><div class="k">Predictive Entropy</div><div class="v">${d.predictive_entropy}</div></div>
+          <div class="stat-box"><div class="k">OpenMax P(Unknown)</div><div class="v">${(d.openmax_unknown_prob * 100).toFixed(1)}%</div></div>
+          <div class="stat-box"><div class="k">Inference Time</div><div class="v">${d.inference_time_ms} ms</div></div>
+        </div>
+
+        <div class="img-compare">
+          <div class="img-box">
+            <img src="${d.original_image_b64}" alt="Original Leaf" />
+            <div class="cap">Input Banana Leaf</div>
+          </div>
+          <div class="img-box">
+            <img src="${d.gradcam_overlay_b64}" alt="Grad-CAM Overlay" />
+            <div class="cap"><strong>Disease Location:</strong> ${d.disease_location}</div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+          <div>
+            <h3 style="font-size:0.9rem; margin-bottom:8px;">${d.osr_method === 'OpenMax' ? 'OpenMax Probability Distribution' : 'Calibrated Probability Distribution'}</h3>
+            ${barsHtml}
+          </div>
+          <div>
+            <h3 style="font-size:0.9rem; margin-bottom:8px;">5-Method OSR Consensus</h3>
+            <table>
+              <thead><tr><th>Method</th><th>Decision</th><th>Unk Score</th><th>Threshold</th></tr></thead>
+              <tbody>${compRows}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="rec-box ${rec.expert_verification_required ? 'warn' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <strong>${rec.action_title}</strong>
+            <span class="badge ${rec.urgency === 'HIGH' ? 'badge-unknown' : (rec.urgency === 'MEDIUM' ? 'badge-med' : 'badge-known')}">
+              Expert Verification: ${rec.expert_verification_required ? 'RECOMMENDED' : 'NOT REQUIRED'} (${rec.urgency})
+            </span>
+          </div>
+          <p style="font-size:0.86rem; color:#e2e8f0;">${rec.recommendation}</p>
+        </div>
+      `;
+    }
+
+    async function loadHistory() {
+      try {
+        const res = await (await fetch('/api/history')).json();
+        const body = document.getElementById('historyBody');
+        body.innerHTML = (res.history || []).map(h => `
+          <tr>
+            <td>${h.timestamp}</td>
+            <td>${h.source_label}</td>
+            <td>${h.osr_method}</td>
+            <td><strong>${h.disease_name}</strong></td>
+            <td><span class="badge ${h.is_unknown ? 'badge-unknown' : 'badge-known'}">${h.known_or_unknown}</span></td>
+            <td>${(h.confidence_score * 100).toFixed(1)}%</td>
+            <td>${h.predictive_entropy}</td>
+            <td>${h.disease_location}</td>
+            <td>${h.inference_time_ms} ms</td>
+          </tr>
+        `).join('') || '<tr><td colspan="9" class="muted">No predictions recorded yet.</td></tr>';
+      } catch (e) {}
+    }
+
+    async function clearHistory() {
+      await fetch('/api/history', { method: 'DELETE' });
+      loadHistory();
+    }
+
+    async function loadBenchmarks() {
+      try {
+        const res = await (await fetch('/api/metrics')).json();
+        if (!res.models) return;
+        document.getElementById('benchSubtitle').textContent =
+          `Primary Unknown Class: ${res.primary_unknown_class} | Known Classes: ${res.known_classes.join(', ')} | Best Adapted Model: ${res.best_model_mode}`;
+        const rows = [];
+        for (const [mName, mVal] of Object.entries(res.models)) {
+          const fb = mVal.osr_metrics.Farm_B_CrossDomain;
+          for (const [osr, metrics] of Object.entries(fb)) {
+            rows.push(`
+              <tr>
+                <td><strong>${mName}</strong></td>
+                <td>${osr}</td>
+                <td>${(metrics.closed_accuracy * 100).toFixed(1)}%</td>
+                <td>${metrics.auroc.toFixed(4)}</td>
+                <td>${(metrics.unknown_rejection_rate * 100).toFixed(1)}%</td>
+                <td>${(metrics.open_set_accuracy * 100).toFixed(1)}%</td>
+                <td>${metrics.open_set_macro_f1.toFixed(4)}</td>
+              </tr>
+            `);
+          }
+        }
+        document.getElementById('benchBody').innerHTML = rows.join('');
+      } catch (e) {}
+    }
+
+    init();
+  </script>
+</body>
+</html>
+

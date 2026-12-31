@@ -1,0 +1,17 @@
+# Virtual environment & caches
+.venv/
+.tmp/
+.pip_cache/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Raw BLADE dataset (too large for GitHub; download separately)
+BLADE Banana Leaf Agricultural Disease Evaluation/
+
+# Local test/reference images & scratch outputs
+WhatsApp Image*.jpeg
+p.webp
+outputs/p_gradcam.png
+outputs/sample_gradcam.png
+outputs/history.json

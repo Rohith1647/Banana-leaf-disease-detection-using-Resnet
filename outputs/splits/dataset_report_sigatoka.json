@@ -1,0 +1,128 @@
+{
+  "unknown_class": "Sigatoka",
+  "known_classes": [
+    "Healthy",
+    "Pestalotiopsis",
+    "Cordana"
+  ],
+  "class_to_idx": {
+    "Healthy": 0,
+    "Pestalotiopsis": 1,
+    "Cordana": 2
+  },
+  "total_images": 1218,
+  "unique_original_images": 873,
+  "leakage_overlaps": [],
+  "split_counts": {
+    "Cordana": {
+      "excluded_mixed_parent": 23,
+      "source_test_known": 18,
+      "source_test_unknown": 0,
+      "source_train": 61,
+      "source_val": 16,
+      "target_adapt_known": 47,
+      "target_adapt_unknown": 0,
+      "target_test_known": 38,
+      "target_test_unknown": 0
+    },
+    "Healthy": {
+      "excluded_mixed_parent": 55,
+      "source_test_known": 36,
+      "source_test_unknown": 0,
+      "source_train": 135,
+      "source_val": 43,
+      "target_adapt_known": 85,
+      "target_adapt_unknown": 0,
+      "target_test_known": 76,
+      "target_test_unknown": 0
+    },
+    "Pestalotiopsis": {
+      "excluded_mixed_parent": 41,
+      "source_test_known": 33,
+      "source_test_unknown": 0,
+      "source_train": 98,
+      "source_val": 38,
+      "target_adapt_known": 62,
+      "target_adapt_unknown": 0,
+      "target_test_known": 64,
+      "target_test_unknown": 0
+    },
+    "Sigatoka": {
+      "excluded_mixed_parent": 0,
+      "source_test_known": 0,
+      "source_test_unknown": 148,
+      "source_train": 0,
+      "source_val": 0,
+      "target_adapt_known": 0,
+      "target_adapt_unknown": 40,
+      "target_test_known": 0,
+      "target_test_unknown": 61
+    }
+  },
+  "split_totals": {
+    "source_train": 294,
+    "target_adapt_known": 194,
+    "target_test_known": 178,
+    "source_test_unknown": 148,
+    "excluded_mixed_parent": 119,
+    "source_val": 97,
+    "source_test_known": 87,
+    "target_test_unknown": 61,
+    "target_adapt_unknown": 40
+  },
+  "domain_summary": {
+    "note": "BLADE V2 released spreadsheets do not include explicit Farm IDs; Farm_A (higher illumination) and Farm_B (lower illumination / shifted field conditions) are partitioned strictly at Original_Image_ID level via KMeans on environmental features.",
+    "features_used": [
+      "Brightness",
+      "Mean_V",
+      "Mean_H",
+      "Mean_S",
+      "Contrast",
+      "Leaf_Area_Percentage"
+    ],
+    "domain_stats": {
+      "Brightness": {
+        "Farm_A": 159.439,
+        "Farm_B": 130.137
+      },
+      "Mean_V": {
+        "Farm_A": 175.951,
+        "Farm_B": 146.277
+      },
+      "Mean_H": {
+        "Farm_A": 40.623,
+        "Farm_B": 44.718
+      },
+      "Mean_S": {
+        "Farm_A": 115.053,
+        "Farm_B": 119.758
+      },
+      "Contrast": {
+        "Farm_A": 22.514,
+        "Farm_B": 21.687
+      },
+      "Leaf_Area_Percentage": {
+        "Farm_A": 92.268,
+        "Farm_B": 94.081
+      }
+    },
+    "domain_class_counts": {
+      "Cordana": {
+        "Farm_A": 108,
+        "Farm_B": 95
+      },
+      "Healthy": {
+        "Farm_A": 250,
+        "Farm_B": 180
+      },
+      "Pestalotiopsis": {
+        "Farm_A": 193,
+        "Farm_B": 143
+      },
+      "Sigatoka": {
+        "Farm_A": 148,
+        "Farm_B": 101
+      }
+    }
+  }
+}
